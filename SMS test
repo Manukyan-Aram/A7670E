@@ -1,0 +1,40 @@
+#define RXD2 16
+#define TXD2 17
+
+// Այստեղ գրիր քո մյուս հեռախոսահամարը
+const char* phoneNumber = "+374XXXXXXXX"; 
+const char* message = "Barev, A7670E SMS test OK!";
+
+void setup() {
+  Serial.begin(115200);
+  Serial2.begin(115200, SERIAL_8N1, RXD2, TXD2);
+  delay(2000);
+
+  Serial.println("Sending SMS...");
+
+  // 1. Միացնում ենք տեքստային ռեժիմը
+  Serial2.println("AT+CMGF=1");
+  delay(500);
+
+  // 2. Սահմանում ենք հեռախոսահամարը
+  Serial2.print("AT+CMGS=\"");
+  Serial2.print(phoneNumber);
+  Serial2.println("\"");
+  delay(500);
+
+  // 3. Գրում ենք հաղորդագրությունը
+  Serial2.print(message);
+  delay(500);
+
+  // 4. Ուղարկում ենք Ctrl+Z (ASCII 26)
+  Serial2.write(26);
+  
+  Serial.println("Done! Waiting for modem response:");
+}
+
+void loop() {
+  // Ցույց ենք տալիս մոդեմի պատասխանը
+  if (Serial2.available()) {
+    Serial.write(Serial2.read());
+  }
+}
